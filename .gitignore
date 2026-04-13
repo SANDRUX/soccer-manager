@@ -1,0 +1,14 @@
+# Binaries
+/bin/
+*.exe
+
+# Environment secrets - never commit .env
+.env
+
+# Go build cache
+vendor/
+
+# IDE
+.idea/
+.vscode/
+*.swp

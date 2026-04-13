@@ -1,0 +1,257 @@
+{
+  "info": {
+    "name": "Soccer Manager API",
+    "description": "Complete collection for the Soccer Manager take-home assignment.\n\nWorkflow:\n1. Run 'Signup' to create an account → token is saved automatically.\n2. Use any protected endpoint — the Bearer token is pre-filled from the variable.\n3. To test as a second user, duplicate the Signup request, change the email, and update {{token}}.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:8080",
+      "type": "string"
+    },
+    {
+      "key": "token",
+      "value": "",
+      "type": "string",
+      "description": "Populated automatically by the Signup and Login post-response scripts."
+    },
+    {
+      "key": "playerId",
+      "value": "",
+      "type": "string",
+      "description": "Set this manually after calling GET /api/teams/my."
+    },
+    {
+      "key": "transferId",
+      "value": "",
+      "type": "string",
+      "description": "Set this manually after calling POST /api/transfers."
+    }
+  ],
+  "item": [
+    {
+      "name": "Auth",
+      "item": [
+        {
+          "name": "Signup",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "var json = pm.response.json();",
+                  "if (json.data && json.data.token) {",
+                  "    pm.collectionVariables.set('token', json.data.token);",
+                  "    console.log('Token saved:', json.data.token.substring(0, 20) + '...');",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"alice@example.com\",\n  \"password\": \"secret123\",\n  \"team_name\": \"FC Alice\",\n  \"country\": \"England\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/auth/signup",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "auth", "signup"]
+            },
+            "description": "Register a new user. Automatically creates a team with a $5M budget and a squad of 20 players.\n\nExpected: 201 Created with { data: { token, user, team } }\n\n⚠️  Returns 501 until createInitialSquad is implemented."
+          }
+        },
+        {
+          "name": "Login",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "var json = pm.response.json();",
+                  "if (json.data && json.data.token) {",
+                  "    pm.collectionVariables.set('token', json.data.token);",
+                  "    console.log('Token saved.');",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"alice@example.com\",\n  \"password\": \"secret123\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/auth/login",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "auth", "login"]
+            },
+            "description": "Login with existing credentials.\n\nExpected: 200 OK with { data: { token, user, team } }"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Team",
+      "item": [
+        {
+          "name": "Get My Team",
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{token}}" }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/teams/my",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "teams", "my"]
+            },
+            "description": "Returns the authenticated user's team including all players and computed total_value.\n\nExpected: 200 OK with { data: team }\n\nTip: copy a player ID from the 'players' array and set the {{playerId}} variable."
+          }
+        },
+        {
+          "name": "Update My Team",
+          "request": {
+            "method": "PUT",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{token}}" },
+              { "key": "Content-Type",  "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"FC Victory\",\n  \"country\": \"Spain\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/teams/my",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "teams", "my"]
+            },
+            "description": "Update team name and/or country.\n\nExpected: 200 OK with updated team."
+          }
+        }
+      ]
+    },
+    {
+      "name": "Players",
+      "item": [
+        {
+          "name": "Get Player by ID",
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{token}}" }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/players/{{playerId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "players", "{{playerId}}"]
+            },
+            "description": "Returns a single player.\n\nSet {{playerId}} from GET /api/teams/my first."
+          }
+        },
+        {
+          "name": "Update Player (owner only)",
+          "request": {
+            "method": "PUT",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{token}}" },
+              { "key": "Content-Type",  "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"first_name\": \"Cristiano\",\n  \"last_name\": \"Ronaldo\",\n  \"country\": \"Portugal\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/players/{{playerId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "players", "{{playerId}}"]
+            },
+            "description": "Edit a player's first name, last name, and country.\nOnly the owner of the player's team may call this.\n\nExpected:\n  200 OK       – if you own the player\n  403 Forbidden – if the player belongs to another team\n  501           – until UpdatePlayer ownership check is implemented"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Transfers",
+      "item": [
+        {
+          "name": "Get Transfer Market",
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{token}}" }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/transfers",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "transfers"]
+            },
+            "description": "Lists all players currently on the transfer market.\n\nExpected: 200 OK with { data: [ transfer, ... ] }\nReturns empty array [] when no players are listed."
+          }
+        },
+        {
+          "name": "List Player for Transfer",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "var json = pm.response.json();",
+                  "if (json.data && json.data.id) {",
+                  "    pm.collectionVariables.set('transferId', json.data.id);",
+                  "    console.log('Transfer ID saved:', json.data.id);",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{token}}" },
+              { "key": "Content-Type",  "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"player_id\": \"{{playerId}}\",\n  \"asking_price\": 1500000\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/transfers",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "transfers"]
+            },
+            "description": "Put one of your players on the market.\n\nSet {{playerId}} first.\n\nExpected: 201 Created with the new transfer listing.\nThe transfer ID is saved to {{transferId}} automatically."
+          }
+        },
+        {
+          "name": "Buy Player",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{token}}" }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/transfers/{{transferId}}/buy",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "transfers", "{{transferId}}", "buy"]
+            },
+            "description": "Purchase a listed player.\n\nIMPORTANT: Log in as a DIFFERENT user before calling this — you cannot buy your own player.\n\nExpected:\n  200 OK          – purchase succeeds\n  400             – trying to buy own player\n  402             – insufficient budget\n  409             – transfer already completed\n  501             – until BuyPlayer is implemented\n\nAfter success: GET /api/teams/my — the player should appear in your squad."
+          }
+        }
+      ]
+    }
+  ]
+}
