@@ -57,7 +57,7 @@ func main() {
 	mux.Handle("GET /api/players/{id}", authMW.Wrap(http.HandlerFunc(playerHandler.GetPlayer)))
 	mux.Handle("PUT /api/players/{id}", authMW.Wrap(http.HandlerFunc(playerHandler.UpdatePlayer)))
 
-	mux.Handle("GET  /api/transfers", authMW.Wrap(http.HandlerFunc(transferHandler.GetTransfers)))
+	mux.Handle("GET /api/transfers", authMW.Wrap(http.HandlerFunc(transferHandler.GetTransfers)))
 	mux.Handle("POST /api/transfers", authMW.Wrap(http.HandlerFunc(transferHandler.ListPlayerForTransfer)))
 	mux.Handle("POST /api/transfers/{id}/buy", authMW.Wrap(http.HandlerFunc(transferHandler.BuyPlayer)))
 

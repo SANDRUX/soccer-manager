@@ -121,6 +121,9 @@ func (s *TransferService) BuyPlayer(buyerUserID, transferID string) (*model.Tran
 	}
 
 	tx, err := s.db.Begin()
+	if err != nil {
+		return nil, fmt.Errorf("starting transaction: %w", err)
+	}
 	defer tx.Rollback()
 
 	err = s.transferRepo.Complete(tx, transferID, buyerTeam.ID)
